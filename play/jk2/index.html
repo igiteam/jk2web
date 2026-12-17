@@ -120,6 +120,8 @@ async function discoverPaks(){
   try {
     var r = await fetch('__paks?dir=base', { cache: 'no-store' });
     if (!r.ok) return false;
+    var ct = r.headers.get('content-type') || '';
+    if (ct.indexOf('application/json') === -1) return false;
     var names = await r.json();
     if (!Array.isArray(names) || !names.length) return false;
     window.__JK2_GAMEDIR = 'base';
@@ -281,7 +283,7 @@ if (__q.has('debug')) document.addEventListener('DOMContentLoaded', function(){
   };
 });
 
-function __tuneArgs(){
+function __tuneArgs(extraArgs){
   var vw = innerWidth || (screen && screen.width) || 1280;
   var vh = innerHeight || (screen && screen.height) || 720;
   var aspect = Math.min(Math.max(vw / Math.max(vh, 1), 4/3), 21/9);
@@ -297,14 +299,20 @@ function __tuneArgs(){
     'r_textureMode', 'GL_LINEAR_MIPMAP_LINEAR',
     'r_ext_texture_filter_anisotropic', '8',
     'com_maxfps', '125',
-    'cg_fov', String(fov)
+    'cg_fov', String(fov),
+    'sv_cheats', '1'
   ];
   var a = [];
   for (var i = 0; i < t.length; i += 2) a.push('+set', t[i], t[i+1]);
   __q.forEach(function(v, k){
     if (/^(r|cg|com|s|cl)_[A-Za-z0-9_]+$/.test(k)) a.push('+set', k, v);
   });
-  return a;
+  var userArgs = extraArgs && extraArgs.length ? extraArgs : [];
+  var hasMapCmd = userArgs.some(function(x){ return x === '+map' || x === '+devmap' || x === 'map' || x === 'devmap'; });
+  if (!hasMapCmd && window.__JK2_GAMEDIR === 'demo') {
+    a.push('+devmap', 'demo');
+  }
+  return a.concat(userArgs);
 }
 
 function boot(args, relay){
@@ -315,7 +323,7 @@ function boot(args, relay){
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC && !Module.__idt3_audioCtx) Module.__idt3_audioCtx = new AC({ latencyHint: 'playback' });
   } catch(e){}
-  Module.arguments = __tuneArgs().concat(args && args.length ? args : []);
+  Module.arguments = __tuneArgs(args);
   document.body.classList.add('launching');
   document.getElementById('load').style.display = 'flex';
   window.__idt3_booting = true;
@@ -372,7 +380,7 @@ window.addEventListener('unhandledrejection', function(e){
 if (__q.get('bright')) canvasEl.style.filter = 'brightness(' + (+__q.get('bright') || 1) + ')';
 
 discoverPaks().then(function(){
-  boot(__argParam ? Module.arguments : []);
+  boot(__argParam ? __argParam.split(/\s+/).filter(Boolean) : []);
 });
 </script>
 </body></html>
