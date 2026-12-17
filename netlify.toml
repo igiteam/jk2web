@@ -1,0 +1,25 @@
+[build]
+  # Publish the web folder containing index.html, launcher.html, and built .js/.wasm files
+  publish = "play/jk2"
+  # Installs/activates Emscripten 6.0.1 and runs both jk2-web build scripts
+  command = """
+    git clone https://github.com/emscripten-core/emsdk.git /tmp/emsdk && \
+    /tmp/emsdk/emsdk install 6.0.1 && \
+    /tmp/emsdk/emsdk activate 6.0.1 && \
+    source /tmp/emsdk/emsdk_env.sh && \
+    source shared/wasm-build/env.sh && \
+    shared/wasm-build/build-jk2.sh && \
+    shared/wasm-build/build-jk2-modules.sh
+  """
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+    Cross-Origin-Resource-Policy = "cross-origin"
+
+[[headers]]
+  for = "/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"
