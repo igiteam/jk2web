@@ -12,6 +12,11 @@
     shared/wasm-build/build-jk2-modules.sh
   """
 
+[[redirects]]
+  from = "/__paks"
+  to = "/.netlify/functions/__paks"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
